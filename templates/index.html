@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pojanee-Flower Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #7c3aed, #ea580c); min-height: 100vh; }
+        .card { background: rgba(255,255,255,0.9); border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="text-gray-800">
+    <div class="container mx-auto p-4">
+        {% if mode != 'home' %}
+        <div class="mb-4">
+            <a href="{{ url_for('index') }}" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">กลับหน้าหลัก</a>
+        </div>
+        {% endif %}
+
+        {% if mode == 'home' %}
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">ร้าน Pojanee-Flower</h1>
+            <p class="text-orange-200">จัดการสินค้าและหมวดหมู่</p>
+        </header>
+
+        <div class="mb-8">
+            <h2 class="text-2xl font-semibold text-white mb-4">หมวดหมู่</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                {% for category in categories %}
+                <div class="card p-4">
+                    <h3 class="text-lg font-medium">{{ category.name }}</h3>
+                    <div class="mt-2">
+                        <a href="{{ url_for('edit_category', id=category.id) }}" class="text-purple-600 hover:underline mr-2">แก้ไข</a>
+                        <a href="{{ url_for('delete_category', id=category.id) }}" class="text-red-600 hover:underline" onclick="return confirm('ยืนยันการลบ?')">ลบ</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('add_category') }}" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">เพิ่มหมวดหมู่</a>
+        </div>
+
+        <div>
+            <h2 class="text-2xl font-semibold text-white mb-4">สินค้า</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for flower in flowers %}
+                <div class="card p-4">
+                    <img src="{{ flower.image_url }}" alt="{{ flower.name }}" class="w-full h-48 object-cover rounded mb-4">
+                    <h3 class="text-xl font-semibold text-purple-800">{{ flower.name }}</h3>
+                    <p class="text-gray-600 mb-2">{{ flower.description }}</p>
+                    <p class="text-orange-600 font-bold mb-2">ราคา: {{ flower.price }} บาท</p>
+                    <p class="text-sm text-gray-500 mb-4">หมวดหมู่: {{ flower.category_name }}</p>
+                    <div class="flex justify-between">
+                        <a href="{{ url_for('edit_flower', id=flower.id) }}" class="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700">แก้ไข</a>
+                        <a href="{{ url_for('delete_flower', id=flower.id) }}" class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700" onclick="return confirm('ยืนยันการลบ?')">ลบ</a>
+                        <a href="{{ url_for('flower_images', id=flower.id) }}" class="bg-orange-500 text-white px-3 py-1 rounded hover:bg-orange-600">จัดการรูปภาพ</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-6">
+                <a href="{{ url_for('add_flower') }}" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">เพิ่มสินค้า</a>
+            </div>
+        </div>
+
+        {% elif mode == 'add_flower' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">เพิ่มสินค้า</h2>
+        <form method="post" class="card p-6 max-w-md mx-auto">
+            <div class="mb-4">
+                <label class="block text-gray-700">ชื่อสินค้า</label>
+                <input type="text" name="name" required class="w-full p-2 border rounded">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">คำอธิบาย</label>
+                <textarea name="description" class="w-full p-2 border rounded"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">ราคา</label>
+                <input type="number" step="0.01" name="price" required class="w-full p-2 border rounded">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">หมวดหมู่</label>
+                <select name="category_id" required class="w-full p-2 border rounded">
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">URL รูปภาพ</label>
+                <input type="url" name="image_url" class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full">เพิ่มสินค้า</button>
+        </form>
+
+        {% elif mode == 'edit_flower' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">แก้ไขสินค้า</h2>
+        <form method="post" class="card p-6 max-w-md mx-auto">
+            <div class="mb-4">
+                <label class="block text-gray-700">ชื่อสินค้า</label>
+                <input type="text" name="name" value="{{ flower.name }}" required class="w-full p-2 border rounded">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">คำอธิบาย</label>
+                <textarea name="description" class="w-full p-2 border rounded">{{ flower.description }}</textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">ราคา</label>
+                <input type="number" step="0.01" name="price" value="{{ flower.price }}" required class="w-full p-2 border rounded">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">หมวดหมู่</label>
+                <select name="category_id" required class="w-full p-2 border rounded">
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id == flower.category_id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700">URL รูปภาพ</label>
+                <input type="url" name="image_url" value="{{ flower.image_url }}" class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full">แก้ไขสินค้า</button>
+        </form>
+
+        {% elif mode == 'add_category' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">เพิ่มหมวดหมู่</h2>
+        <form method="post" class="card p-6 max-w-md mx-auto">
+            <div class="mb-4">
+                <label class="block text-gray-700">ชื่อหมวดหมู่</label>
+                <input type="text" name="name" required class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full">เพิ่มหมวดหมู่</button>
+        </form>
+
+        {% elif mode == 'edit_category' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">แก้ไขหมวดหมู่</h2>
+        <form method="post" class="card p-6 max-w-md mx-auto">
+            <div class="mb-4">
+                <label class="block text-gray-700">ชื่อหมวดหมู่</label>
+                <input type="text" name="name" value="{{ category.name }}" required class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full">แก้ไขหมวดหมู่</button>
+        </form>
+
+        {% elif mode == 'flower_images' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">รูปภาพของ {{ flower.name }}</h2>
+        <div class="card p-6 max-w-4xl mx-auto">
+            <h3 class="text-lg font-medium mb-4">{{ flower.name }} - {{ flower.description }}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                {% for image in images %}
+                <div class="relative">
+                    <img src="{{ image.image_url }}" alt="Image" class="w-full h-32 object-cover rounded">
+                    <a href="{{ url_for('delete_image', id=image.id) }}" class="absolute top-1 right-1 bg-red-600 text-white px-2 py-1 rounded text-sm hover:bg-red-700" onclick="return confirm('ยืนยันการลบรูปภาพ?')">ลบ</a>
+                </div>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('add_image', flower_id=flower.id) }}" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">เพิ่มรูปภาพ</a>
+        </div>
+
+        {% elif mode == 'add_image' %}
+        <h2 class="text-2xl font-semibold text-white mb-4">เพิ่มรูปภาพ</h2>
+        <form method="post" class="card p-6 max-w-md mx-auto">
+            <div class="mb-4">
+                <label class="block text-gray-700">URL รูปภาพ</label>
+                <input type="url" name="image_url" required class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full">เพิ่มรูปภาพ</button>
+        </form>
+
+        {% endif %}
+    </div>
+</body>
+</html>
